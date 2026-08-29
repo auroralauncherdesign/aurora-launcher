@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Aurora">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Aurora Launcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="bg-layer" id="bgLayer"></div>
+  <div class="bg-overlay"></div>
+
+  <!-- ============ SETTINGS: se abre manteniendo presionado el fondo ============ -->
+  <div class="press-ring" id="pressRing" aria-hidden="true"></div>
+  <div class="global-toast" id="globalToast" aria-live="polite"></div>
+
+  <div class="drawer-veil" id="drawerVeil"></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-hidden="true">
+    <div class="settings-head">
+      <h2>Personalizar</h2>
+      <button class="icon-btn" id="closeSettings" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+
+    <div class="settings-body">
+      <p class="settings-hint" style="margin-top:-4px;">Mantené presionado el fondo de cualquier pantalla: te lleva directo a sus ajustes.</p>
+
+      <section class="settings-group" data-group="agenda">
+        <label>Agenda</label>
+        <button class="ghost-btn" id="clearTasksBtn" style="margin-top:0;">Limpiar todas las tareas</button>
+      </section>
+
+      <section class="settings-group" data-group="clock">
+        <label>Fondo</label>
+        <div class="swatch-row" id="bgSwatches"></div>
+        <div class="field-row">
+          <input type="color" id="bgColorPicker" value="#0a0a0c" aria-label="Color de fondo personalizado">
+          <label class="file-label" for="bgImageInput">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><path d="M21 15l-5-5L5 21"></path></svg>
+            Imagen
+          </label>
+          <input type="file" id="bgImageInput" accept="image/*" hidden>
+        </div>
+        <button class="ghost-btn" id="clearBgImage">Quitar imagen de fondo</button>
+        <div class="field-row">
+          <label class="mini-label" for="overlayRange">Legibilidad</label>
+          <input type="range" id="overlayRange" min="0" max="85" value="55">
+        </div>
+      </section>
+
+      <section class="settings-group" data-group="clock">
+        <label>Color de acento</label>
+        <div class="swatch-row" id="accentSwatches"></div>
+        <input type="color" id="accentColorPicker" value="#6e7bff" aria-label="Color de acento personalizado">
+      </section>
+
+      <section class="settings-group" data-group="clock">
+        <label>Tipografía</label>
+        <select id="fontSelect">
+          <option value="bricolage">Bricolage / Inter — moderna</option>
+          <option value="mono">JetBrains Mono — técnica</option>
+          <option value="serif">Fraunces / Inter — editorial</option>
+          <option value="system">Sistema — nativa</option>
+        </select>
+      </section>
+
+      <section class="settings-group" data-group="clock">
+        <label>Estilo del reloj</label>
+        <div class="toggle-row toggle-row-3" id="clockStyleToggle">
+          <button class="toggle-btn active" data-clockstyle="flat" type="button">Plano</button>
+          <button class="toggle-btn" data-clockstyle="ribbon" type="button">Cinta</button>
+          <button class="toggle-btn" data-clockstyle="giant" type="button">Día gigante</button>
+        </div>
+      </section>
+
+      <section class="settings-group" data-group="clock">
+        <label>Posición del reloj y las apps</label>
+        <div class="toggle-row" id="clockPosToggle">
+          <button class="toggle-btn active" data-clockpos="left" type="button">Izquierda</button>
+          <button class="toggle-btn" data-clockpos="right" type="button">Derecha</button>
+        </div>
+      </section>
+
+      <section class="settings-group" data-group="clock">
+        <label>Apps ancladas</label>
+        <button class="ghost-btn" id="manageAppsBtn" style="margin-top:0;">Gestionar apps</button>
+      </section>
+
+      <section class="settings-group" data-group="player">
+        <label>Estilo del reproductor</label>
+        <div class="toggle-row" id="playerStyleToggle">
+          <button class="toggle-btn active" data-style="glass" type="button">Glass</button>
+          <button class="toggle-btn" data-style="chrome" type="button">Cromado</button>
+        </div>
+      </section>
+
+      <section class="settings-group" data-group="player">
+        <label>Esfera del reproductor</label>
+        <div class="toggle-row" id="orbStyleToggle">
+          <button class="toggle-btn active" data-orbstyle="chrome" type="button">Cromada</button>
+          <button class="toggle-btn" data-orbstyle="solid" type="button">Color sólido</button>
+        </div>
+      </section>
+
+      <section class="settings-group" data-group="general">
+        <label>Aurora Launcher</label>
+        <p class="settings-hint" style="margin:0 0 10px;">¿Ya no lo querés usar? Podés sacarlo del todo.</p>
+        <button class="ghost-btn danger-btn" id="uninstallBtn" style="margin-top:0;">Quitar Aurora Launcher</button>
+      </section>
+    </div>
+  </aside>
+
+  <!-- ============ CARRUSEL DE 3 PANELES ============ -->
+  <main class="carousel" id="carousel">
+
+    <!-- PANEL IZQUIERDO — Agenda (como app dentro de la interfaz) -->
+    <section class="panel panel-agenda" id="panelAgenda" aria-label="Agenda y tareas">
+      <div class="panel-inner">
+        <div class="agenda-window">
+          <div class="agenda-winbar">
+            <span class="winbar-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="3"></rect><path d="M3 9h18M8 2v4M16 2v4"></path></svg>
+            </span>
+            <span class="winbar-title">Agenda</span>
+            <button class="winbar-toggle" id="toggleCalendarBtn" type="button" aria-label="Mostrar u ocultar el calendario" title="Mostrar/ocultar calendario">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+            </button>
+            <span class="winbar-date" id="dateBadge">—</span>
+          </div>
+
+          <div class="agenda-body">
+            <div class="calendar-card">
+              <div class="cal-weekdays">
+                <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+
+            <div class="task-input-row">
+              <input type="text" id="taskInput" placeholder="Nueva tarea o enfoque…" maxlength="60">
+              <input type="number" id="taskDuration" min="1" max="180" value="25" aria-label="Minutos" title="Minutos">
+              <button class="add-btn" id="addTaskBtn" aria-label="Añadir tarea">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+              </button>
+            </div>
+
+            <div class="task-list" id="taskList"></div>
+            <p class="task-empty" id="taskEmpty">Sin tareas todavía. Agregá una y arrancá su temporizador.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL CENTRAL — Reloj con formato de widget: hora + fecha + apps -->
+    <section class="panel panel-clock" id="panelClock" data-clock-mode="flat" aria-label="Reloj y aplicaciones">
+      <span class="giant-day-bg" id="giantDayBg">DOM</span>
+      <div class="clock-widget" id="clockWidget">
+        <div class="widget-time-row">
+          <span class="widget-time" id="widgetTime">00:00</span>
+          <span class="widget-seconds" id="widgetSeconds">00</span>
+        </div>
+
+        <div class="widget-meta">
+          <span id="clockDateLabel">—</span>
+          <span class="widget-battery-pill">
+            <span class="battery-track"><span class="battery-fill" id="batteryFillBar"></span></span>
+            <span id="batteryLabel">—</span>
+          </span>
+        </div>
+
+        <div class="widget-apps" id="appStack"></div>
+        <button class="widget-app widget-app-more" id="moreAppsBtn" type="button">
+          <span class="widget-app-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></span>
+          <span class="app-label">Más apps</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANEL DERECHO — Reproductor Cromo Líquido -->
+    <section class="panel panel-player" id="panelPlayer" aria-label="Reproductor de audio">
+      <div class="player-card glass" id="playerCard">
+        <div class="player-topbar">
+          <button class="icon-btn small" id="styleToggleBtn" title="Cambiar estilo del reproductor" aria-label="Cambiar estilo del reproductor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"></path><path d="M21 3v5h-5"></path></svg>
+          </button>
+          <button class="player-source" id="sourceBtn" type="button" title="Elegir reproductor">
+            <span id="playerSource">Aurora Player</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+          </button>
+          <button class="icon-btn small" id="queueBtn" title="Ver siguiente pista" aria-label="Ver siguiente pista">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>
+          </button>
+        </div>
+
+        <div class="orb-stage">
+          <div class="orb" id="orb">
+            <div class="orb-core"></div>
+            <div class="orb-sheen"></div>
+          </div>
+        </div>
+
+        <div class="track-info">
+          <h3 class="track-title" id="trackTitle">—</h3>
+          <p class="track-artist" id="trackArtist">—</p>
+        </div>
+
+        <div class="progress-row">
+          <span class="time-elapsed" id="timeElapsed">00:00</span>
+          <div class="progress-track" id="progressTrack">
+            <div class="progress-fill" id="progressFill"></div>
+            <div class="progress-thumb" id="progressThumb"></div>
+          </div>
+          <span class="time-total" id="timeTotal">00:00</span>
+        </div>
+
+        <div class="player-controls">
+          <button class="ctrl-btn" id="repeatBtn" aria-label="Repetir" title="Repetir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 22l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+          </button>
+          <button class="ctrl-btn" id="prevBtn" aria-label="Pista anterior" title="Anterior">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M6 6h2v12H6zM20 6L9 12l11 6z"></path></svg>
+          </button>
+          <button class="ctrl-btn ctrl-main" id="playBtn" aria-label="Reproducir o pausar" title="Reproducir">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path id="playIcon" d="M8 5l12 7-12 7z"></path></svg>
+          </button>
+          <button class="ctrl-btn" id="nextBtn" aria-label="Siguiente pista" title="Siguiente">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M16 6h2v12h-2zM4 6l11 6-11 6z"></path></svg>
+          </button>
+          <button class="ctrl-btn" id="listBtn" aria-label="Cola de reproducción" title="Cola">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h11M4 12h11M4 18h6"></path><path d="M18 15l3 3-3 3"></path></svg>
+          </button>
+        </div>
+
+        <div class="track-dots" id="trackDots"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="panel-dots" id="panelDots" aria-label="Navegación entre paneles">
+    <button class="dot active" data-index="0" aria-label="Ir a Agenda"></button>
+    <button class="dot" data-index="1" aria-label="Ir a Reloj"></button>
+    <button class="dot" data-index="2" aria-label="Ir a Reproductor"></button>
+  </nav>
+
+  <!-- ============ APP DRAWER — estilo Niagara, índice A-Z ============ -->
+  <div class="sheet-veil" id="appDrawerVeil"></div>
+  <div class="sheet app-drawer" id="appDrawerSheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <h3>Todas las apps</h3>
+        <p class="sheet-sub">Tocá para abrir. Estrella para anclar. Círculo de color para personalizar.</p>
+      </div>
+      <div class="sheet-head-actions">
+        <button class="icon-btn" id="resetColorsBtn" title="Restablecer colores" aria-label="Restablecer colores">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"></path><path d="M21 3v5h-5"></path></svg>
+        </button>
+        <button class="icon-btn" id="closeAppDrawer" aria-label="Cerrar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+        </button>
+      </div>
+    </div>
+    <p class="pin-toast" id="pinToast"></p>
+    <div class="drawer-toolbar">
+      <span class="drawer-toolbar-label">Color grupal — aplica a todas las apps ancladas</span>
+      <label class="color-swatch-btn" id="groupColorSwatch" title="Elegir color para todas las apps ancladas">
+        <input type="color" id="groupColorInput" value="#8a8d96">
+      </label>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-list" id="drawerList"></div>
+      <div class="az-index" id="azIndex"></div>
+    </div>
+  </div>
+
+  <!-- ============ SOURCE PICKER — a dónde reproducir ============ -->
+  <div class="sheet-veil" id="sourceVeil"></div>
+  <div class="sheet source-sheet" id="sourceSheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <h3>Reproducir con</h3>
+        <p class="sheet-sub">Aurora sigue de demo; las demás abren la app o el sitio real.</p>
+      </div>
+      <button class="icon-btn" id="closeSourceSheet" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="source-list" id="sourceList"></div>
+  </div>
+
+  <!-- ============ TAREA RÁPIDA — al tocar un día del calendario ============ -->
+  <div class="sheet-veil" id="dayVeil"></div>
+  <div class="sheet day-sheet" id="daySheet" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <div>
+        <h3 id="daySheetTitle">Día 23</h3>
+        <p class="sheet-sub">Elegí un enfoque y cuánto tiempo le vas a dedicar.</p>
+      </div>
+      <button class="icon-btn" id="closeDaySheet" aria-label="Cerrar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+      </button>
+    </div>
+    <div class="day-sheet-body">
+      <input type="text" id="dayTaskInput" placeholder="¿En qué vas a enfocarte?" maxlength="60">
+      <div class="duration-presets">
+        <button class="preset-btn" data-min="60" type="button">1 hora</button>
+        <button class="preset-btn" data-min="150" type="button">2 h 30</button>
+        <button class="preset-btn" data-min="240" type="button">4 horas</button>
+      </div>
+      <button class="add-btn day-add-btn" id="dayAddBtn" type="button">Agregar al día</button>
+    </div>
+  </div>
+
+<script src="script.js"></script>
+</body>
+</html>
